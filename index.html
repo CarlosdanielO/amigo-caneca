@@ -57,7 +57,7 @@ section{text-align:center}
 <label for="code">Seu código<input id="code" required maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false"></label>
 <p class="msg" id="msg" role="alert" hidden></p>
 <button id="go">Ver minha frase</button></form>
-<section id="mine" hidden><p id="hi"></p><div id="role" hidden><b id="rt"></b><p id="rd"></p></div><button id="toggle" type="button"></button>
+<section id="mine" hidden><p id="hi"></p><div id="role" hidden><b id="rt"></b><p id="rd"></p></div><button id="copy" type="button" hidden>Copiar frase</button><button id="toggle" type="button"></button>
 <button class="alt" id="swap" type="button">Entrar com outro nome</button></section>
 </main>
 <style>
@@ -122,7 +122,7 @@ async function open(name,code){
 function show(on){
   // As frases mandantes são as que têm "sem": Eu sou X sem Y. A outra metade responde.
   const first=/ sem /.test(phrase);
-  $('role').hidden=!on;$('role').className=first?'first':'';
+  $('role').hidden=$('copy').hidden=!on;$('copy').textContent='Copiar frase';$('toggle').className=on?'alt':'';$('role').className=first?'first':'';
   $('rt').textContent=first?'Sua frase é MANDANTE':'Sua frase é RESPOSTA';
   $('rd').textContent=first?'Você começa! Leia a sua frase em voz alta e espere alguém responder com a outra metade.':'Não comece! Espere alguém ler a frase mandante que combina com a sua e, aí sim, responda.';
   const p=$('print');p.className=on?'print pop':'print q';p.textContent=on?phrase:'?';
@@ -141,6 +141,18 @@ $('toggle').addEventListener('click',async()=>{
   if($('print').textContent!=='?')return show(false);
   const s=load();
   try{if(!phrase)phrase=await open(s.n,s.c);show(true)}catch{save(null);view(false)}
+});
+$('copy').addEventListener('click',async()=>{
+  const txt=(/ sem /.test(phrase)?'Mandante: ':'Resposta: ')+phrase;let ok=false;
+  try{await navigator.clipboard.writeText(txt);ok=true}catch{
+    // celulares antigos
+    const a=document.createElement('textarea');a.value=txt;a.readOnly=true;a.style.cssText='position:fixed;top:0;opacity:0;font-size:16px';
+    document.body.append(a);a.focus();a.setSelectionRange(0,txt.length);
+    try{ok=document.execCommand('copy')}catch{}
+    a.remove();
+  }
+  $('copy').textContent=ok?'Copiada! Agora é só colar':'Não deu para copiar. Anote a frase';
+  setTimeout(()=>{$('copy').textContent='Copiar frase'},2500);
 });
 $('swap').addEventListener('click',()=>{save(null);phrase='';choose('');view(false)});
 const s=load();view(s&&DATA.some(d=>d.n===s.n));
