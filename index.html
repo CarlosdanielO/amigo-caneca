@@ -46,6 +46,10 @@ button:disabled{opacity:.65}
 :focus-visible{outline:3px solid #1d4ed8;outline-offset:2px}
 p{margin:0}.msg{color:#8c1015;font-weight:800}
 section{text-align:center}
+#role{border-radius:16px;padding:14px 16px 16px;border:3px solid var(--ink);background:#fff}
+#role b{display:block;font:400 27px/1.15 "Lilita One",Nunito,sans-serif;margin-bottom:4px}
+#role p{font-weight:700}
+#role.first{background:var(--red);border-color:var(--red);color:#fff}
 </style>
 <main>
 <form id="form"><p>Escolha seu nome e digite o código que você recebeu.</p>
@@ -53,7 +57,7 @@ section{text-align:center}
 <label for="code">Seu código<input id="code" required maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false"></label>
 <p class="msg" id="msg" role="alert" hidden></p>
 <button id="go">Ver minha frase</button></form>
-<section id="mine" hidden><p id="hi"></p><button id="toggle" type="button"></button>
+<section id="mine" hidden><p id="hi"></p><div id="role" hidden><b id="rt"></b><p id="rd"></p></div><button id="toggle" type="button"></button>
 <button class="alt" id="swap" type="button">Entrar com outro nome</button></section>
 </main>
 <style>
@@ -116,9 +120,14 @@ async function open(name,code){
   return new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes(d.i)},a,bytes(d.c))).trim();
 }
 function show(on){
+  // As frases mandantes são as que têm "sem": Eu sou X sem Y. A outra metade responde.
+  const first=/ sem /.test(phrase);
+  $('role').hidden=!on;$('role').className=first?'first':'';
+  $('rt').textContent=first?'Sua frase é MANDANTE':'Sua frase é RESPOSTA';
+  $('rd').textContent=first?'Você começa! Leia a sua frase em voz alta e espere alguém responder com a outra metade.':'Não comece! Espere alguém ler a frase mandante que combina com a sua e, aí sim, responda.';
   const p=$('print');p.className=on?'print pop':'print q';p.textContent=on?phrase:'?';
   $('toggle').textContent=on?'Esconder':'Ver minha frase';
-  $('hi').textContent=on?load().n+', esta é a sua frase. Alguém do grupo tem a outra metade!':'Oi, '+load().n+'! Veja se não tem ninguém espiando.';
+  $('hi').textContent=on?load().n+', esta é a sua frase.':'Oi, '+load().n+'! Veja se não tem ninguém espiando.';
 }
 function view(s){$('form').hidden=!!s;$('mine').hidden=!s;if(s)show(!!phrase);else{$('print').className='print q';$('print').textContent='?'}}
 $('form').addEventListener('submit',async e=>{
