@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Amigo caneca</title>
+<meta name="claude:search" content="Sorteio de frases para um amigo caneca, parecido com um amigo secreto. Cada participante escolhe o nome, digita o código pessoal e vê só a sua frase, impressa em uma caneca branca ilustrada sobre fundo vermelho.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@500;700;800&display=swap">
+<style>
+:root{--red:#d9302c;--deep:#a81d20;--sun:#ffc83d;--ink:#34140f;--china:#fffdf8}
+*{box-sizing:border-box;min-width:0}
+html,body{min-height:100%}
+body{margin:0;color-scheme:light;background:linear-gradient(var(--red) 60%,var(--sun) 60%);background-color:var(--sun);color:var(--ink);font:500 17px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,.print{font-family:"Lilita One",Nunito,sans-serif;font-weight:400}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{background:var(--red);color:#fff;text-align:center;padding:26px 16px 0}
+h1{font-size:clamp(38px,11vw,52px);line-height:1.05;margin:0}
+.scene{background:linear-gradient(var(--red) 78%,var(--sun) 78%);display:flex;justify-content:center;padding:0 16px 26px}
+.mug{position:relative;width:min(264px,68vw);height:min(330px,86vw);margin-right:min(56px,14vw)}
+.steam{position:absolute;left:22%;top:0;width:56%;height:22%;stroke:#fff;opacity:.6;fill:none;stroke-width:7;stroke-linecap:round;animation:up 3.5s ease-in-out infinite alternate}
+@keyframes up{to{transform:translateY(-6px)}}
+.shade{position:absolute;left:4%;right:-20%;bottom:-10px;height:26px;border-radius:50%;background:#d99a12}
+.handle{position:absolute;right:-21%;top:39%;width:36%;height:38%;border:min(24px,6vw) solid #eadfd2;border-radius:18% 50% 50% 28%}
+.cup{position:absolute;inset:24% 0 0;background:linear-gradient(90deg,var(--china) 62%,#eadfd2);border-radius:8px 8px 42px 42px;display:grid;place-items:center;text-align:center;padding:26px 16px 14px}
+.rim{position:absolute;left:0;right:0;top:19%;height:11%;border-radius:50%;background:#5a2616;border:7px solid var(--china);box-shadow:0 3px 0 #dccdbd}
+.print{font-size:clamp(25px,7.6vw,32px);line-height:1.12;margin:0;color:var(--deep);text-wrap:balance}
+.print.q{font-size:110px;line-height:1}
+.pop{animation:pop .45s cubic-bezier(.3,1.6,.5,1)}
+@keyframes pop{from{transform:scale(.5);opacity:0}}
+</style>
+<header><h1>Amigo caneca</h1></header>
+<div class="scene"><div class="mug">
+<svg class="steam" viewBox="0 0 140 70" aria-hidden="true"><path d="M30 62c-14-18 14-26 0-46M70 62c-14-20 14-32 0-54M110 62c-14-18 14-26 0-46"/></svg>
+<div class="shade"></div><div class="handle"></div><div class="cup"><p class="print q" id="print" aria-live="polite">?</p></div><div class="rim"></div>
+</div></div>
+<style>
+main{background:var(--sun);padding:8px max(16px,5vw) 44px}
+form,section{max-width:400px;margin:auto;display:grid;gap:14px}
+label{font-weight:800;display:grid;gap:5px}
+select,input{font:700 18px Nunito,sans-serif;height:52px;width:100%;border:2px solid var(--ink);border-radius:12px;background:#fff;color:var(--ink);padding:0 14px}
+input{letter-spacing:.18em;text-transform:uppercase}
+button{font:800 18px Nunito,sans-serif;min-height:54px;border:0;border-radius:12px;background:var(--ink);color:#fff;cursor:pointer;padding:0 16px}
+button.alt{background:none;color:var(--ink);text-decoration:underline;min-height:44px;font-size:16px}
+button:disabled{opacity:.65}
+:focus-visible{outline:3px solid #1d4ed8;outline-offset:2px}
+p{margin:0}.msg{color:#8c1015;font-weight:800}
+section{text-align:center}
+</style>
+<main>
+<form id="form"><p>Escolha seu nome e digite o código que você recebeu.</p>
+<label for="who">Seu nome<select id="who" required><option value="">Escolher</option></select></label>
+<label for="code">Seu código<input id="code" required maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false"></label>
+<p class="msg" id="msg" role="alert" hidden></p>
+<button id="go">Ver minha frase</button></form>
+<section id="mine" hidden><p id="hi"></p><button id="toggle" type="button"></button>
+<button class="alt" id="swap" type="button">Entrar com outro nome</button></section>
+</main>
+<script>
+{
+// Cada frase está cifrada com o código da própria pessoa; sem o código não dá para ler.
+const DATA=[{"n":"Ana Alice","s":"NFvmlx34w5PRUmmqg2Ioaw==","i":"QAt+Om21mcJ07raZ","c":"5ZVRo7TebsChi8zN2lTziCw1hU/ahQc+9epaMSuwRQ6Fhyg9kBjnsIORgoaeTMJoNfjopMaqExBpXCqbN5Q3oKSWP7/+nltZ4hKQoBnXGTU="},{"n":"Daniel","s":"w3AuTQoFCptcpr5O7f87dA==","i":"gnmRx0fjf13WGBK4","c":"DfxDBEcJc6+bKcGe8d8HiEmplzzd4ERweZfMAzCv09sHjmksBiSedVyoI12V1q1lFmcG2wrnqij1wOnCoT7hOJtx25HB0WXu+ztzC1s37fM="},{"n":"Kevyn","s":"RFkLuzSpiv00aaShPml0Ew==","i":"LLRo5GsZICFfgaK3","c":"pLu6H5jsfeFamwKGh4HYDOqujGfdMJRsd36TM7qmJtN/TQ0D6AqYhRDvLDOEgi9JsZTySGaQ5Nijeu6fTezhBkqbzNL8V1yu4KxLxfNTINQ="},{"n":"Mauricio","s":"7cHiKgZvoSP4IGdNBebTyg==","i":"rgHE+alp4cwTZkBx","c":"dAm0N1tuX+oubANoEnTuN8kCYvZUg7S1WgA9td1ct2RQ1+XxxklhFEPKj9J1AK3CGQdtN6mdsRzOZQ+aJ24xlrnuCET8VdCnczoMdD76NRQ="},{"n":"Daiane","s":"oNGZdI4eeeYXodvGcXODmA==","i":"JYgx6xmI0sXYMY61","c":"3/Et5WyBBBeusrld7scaTbcUIAt/AigBKB8MPub8YRHra7ql1s3tqTVP2c4OB2kfYQjB0nYI/BpML4EwXq7o6af9GwcGT0x80GMG4Fnf6Dc="},{"n":"Cassiane","s":"FaqppMkhVW6W+yrMKszBbw==","i":"ULmCDteZh2qP8y+z","c":"15+5tyj3C7vAFhassNhZemunPlIOw5T22avQan9QXWRQJOC/kU0gPIqae6dmIsfCaPJqzE87afGnDBaRyQj5XJ2JqfvpRCVJ6hzP3wa8v/I="},{"n":"Rose","s":"0P6gfnzKpi7MUzszIaU40Q==","i":"k1mxRZ5pDjpNPOs7","c":"DoW8HjhgcZByXhCtBdxE7XksdTeVnut5g93V5/NAW3K3tUHpCZ0Bwqte9/0x/ORmvINrhg7i0fRBj+xlOYkPk+/wI5wrNkV1wYbgUwKJGY4="},{"n":"Evelyn","s":"JYbxvp7ViVxHYROTetCONg==","i":"4f3ltmqnyoe/ic3C","c":"lXfM5DHb+uQdctZcnbtEVV3JCFG2vmU8U+G64r+x5rXawzjwguLPyOLd1BIlu1hS0D+IYpT49VGsWbSpPp+Eah1AojEKKWTK/6JeQ//vy+s="},{"n":"Maitê","s":"E4cMDLikUAU7O/kbOjQWhQ==","i":"2+llY71T3J+XZt2T","c":"zHyP9LNPg0AKg0XQ3/IZ1M/uU2e2NxCC9ji3ifSzNNZw8JXFbhzU9plIcG4BWhwQbr++x2lV7ijdT96A1ThmcFjDVsJsy9eSOBc4wUIf6jc="},{"n":"Cleumar","s":"0CVPPeD8nhro7fFd20XJMQ==","i":"4CQqO5GfF0tgJGCq","c":"f231AjbJrq+QPS7MdnJdhYgsMndSmWOsio3pacReVJfcwmuBMh55I+77gEqpZl6LIha1cTFzkrb5JP8en7cCU4jkcuU7vbonWZxPgR9T91A="},{"n":"Mara","s":"qI+9nK1pgb9d92rutgYK/g==","i":"OxYHWYiwLjmZaBXL","c":"5EfXOHpSMX7v270MeznmmMHOz9ZLYxsla9QCv+iOPiLhPPSIINvvcpL+CyHKAeIsqnvD3F6vObM6b7cbVx10Dmmv9D9KfKIMt1SyqiFdt/s="},{"n":"Barbara","s":"+zhlZWY8fxowz0s48JbgVQ==","i":"YujMAhz7691hQGUh","c":"ZEp5cUNfXTAddKkZeU9lmtTpAQO8ttQ+3dIKhrw+bGq2uDysusXy1VW74sIzLpit6wpgnd7utRMOfqXB16LAcoPUYWSEnmb20OkIiMHB4i8="},{"n":"Junior","s":"wpoEPydW4PwtF23MzDVoZg==","i":"X//TUpG0C1MSgYTC","c":"L3rl/v4iRFDUAFOuStV44b0f2ew1Gh2uT2LcaNF+RLteNh656TswBNFHEG+X7W5e+MwXy6jInlwM6+vNq65zNTkCs89QtTK3BOJLc7xoRLI="},{"n":"Benjamim","s":"J/ZFOixZhtN8nQ9oz2gYow==","i":"sib+s52WCPtuXLRj","c":"P207pqJ4ekmh0GnxvhIzOKpaAm4vcoRGp2flDsK3V4P2TmLp84knvrONS7xeB4pA5JAH8Y4LvjoSgkQlwNT1CqWdoYYsJbhU482+X4zj/X0="},{"n":"Artur","s":"2KF1e3nVaZY1nbks3QDY8A==","i":"1K12ej6TAeuTVbr3","c":"YLx/A/dU5qTtZ13LbsbQZhpkCsI3Gu7CoLMvU69CFfsbljhz6/0MaM+BOEpxIaFwoZLPzPNAuJQkrWSdt9xKCba+jRz1timtFoU/gyhhzvA="},{"n":"Davi","s":"uAZbGe5U0mP8JDw4LZj+QA==","i":"GfoojOhgjOOGt1AR","c":"GLgKvI9ph/q37X91CdaVpJv/497fMa1V0ibhPvhfP1uMV51Wea2BcDR7AtyrGiO0zsRqHoWh/GW5wlMwaT8L58IpttyayYCeasdOGZP94rc="}];
+const $=i=>document.getElementById(i),KEY='amigo-caneca';
+const bytes=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+let phrase='',mem=null;
+const load=()=>{try{return JSON.parse(localStorage.getItem(KEY))||mem}catch{return mem}};
+const save=v=>{mem=v;try{v?localStorage.setItem(KEY,JSON.stringify(v)):localStorage.removeItem(KEY)}catch{}};
+DATA.forEach(d=>$('who').add(new Option(d.n,d.n)));
+async function open(name,code){
+  const d=DATA.find(x=>x.n===name);
+  const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(code),'PBKDF2',false,['deriveKey']);
+  const a=await crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:bytes(d.s),iterations:400000},k,{name:'AES-GCM',length:256},false,['decrypt']);
+  return new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes(d.i)},a,bytes(d.c))).trim();
+}
+function show(on){
+  const p=$('print');p.className=on?'print pop':'print q';p.textContent=on?phrase:'?';
+  $('toggle').textContent=on?'Esconder':'Ver minha frase';
+  $('hi').textContent=on?load().n+', esta é a sua frase. Alguém do grupo tem a outra metade!':'Oi, '+load().n+'! Veja se não tem ninguém espiando.';
+}
+function view(s){$('form').hidden=!!s;$('mine').hidden=!s;if(s)show(!!phrase);else{$('print').className='print q';$('print').textContent='?'}}
+$('form').addEventListener('submit',async e=>{
+  e.preventDefault();$('msg').hidden=true;$('go').disabled=true;$('go').textContent='Abrindo…';
+  const n=$('who').value,c=$('code').value.toUpperCase().replace(/[^A-Z]/g,'');
+  try{phrase=await open(n,c);save({n,c});$('code').value='';view(true);scrollTo({top:0})}
+  catch{$('msg').textContent='Esse código não é de '+n+'. Confira o nome e as letras.';$('msg').hidden=false}
+  $('go').disabled=false;$('go').textContent='Ver minha frase';
+});
+$('toggle').addEventListener('click',async()=>{
+  if($('print').textContent!=='?')return show(false);
+  const s=load();
+  try{if(!phrase)phrase=await open(s.n,s.c);show(true)}catch{save(null);view(false)}
+});
+$('swap').addEventListener('click',()=>{save(null);phrase='';view(false)});
+const s=load();view(s&&DATA.some(d=>d.n===s.n));
+}
+</script></body></html>
